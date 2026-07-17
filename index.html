@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz ENEM • 13 matérias</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f4fa 0%, #d9e2ed 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            padding: 1.5rem;
+            margin: 0;
+        }
+
+        .quiz-container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 3rem;
+            padding: 2rem 2rem 2.5rem;
+            box-shadow: 0 25px 40px -12px rgba(0, 20, 40, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.2s;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: #0b1e33;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.2rem;
+            letter-spacing: -0.5px;
+        }
+
+        .subhead {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1.8rem;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+            padding-bottom: 0.8rem;
+        }
+
+        .subhead span {
+            color: #1e3a5f;
+            font-weight: 500;
+            background: rgba(0, 40, 80, 0.06);
+            padding: 0.3rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.95rem;
+        }
+
+        .materias-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem 0.5rem;
+            margin: 1.2rem 0 1.8rem;
+            justify-content: center;
+        }
+
+        .btn-materia {
+            background: white;
+            border: none;
+            padding: 0.6rem 1.1rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #1a304a;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+            transition: all 0.15s;
+            cursor: pointer;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            flex: 0 1 auto;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(2px);
+        }
+
+        .btn-materia:hover {
+            background: #ffffff;
+            transform: scale(1.02);
+            box-shadow: 0 6px 14px rgba(0, 40, 80, 0.08);
+            border-color: #2c577c;
+        }
+
+        .btn-materia.active {
+            background: #0b2a47;
+            color: white;
+            border-color: #0b2a47;
+            box-shadow: 0 6px 12px rgba(11, 42, 71, 0.25);
+        }
+
+        .quiz-panel {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border-radius: 2rem;
+            padding: 1.8rem 1.8rem 2rem;
+            margin-top: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            min-height: 320px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pergunta-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+        }
+
+        .pergunta-num {
+            background: #0b2a47;
+            color: white;
+            padding: 0.3rem 1.2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .pontuacao {
+            background: #eef3f9;
+            padding: 0.3rem 1.4rem;
+            border-radius: 50px;
+            font-weight: 700;
+            color: #0b2a47;
+            font-size: 0.95rem;
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+
+        .pergunta-texto {
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: #0b1e2f;
+            margin: 0.6rem 0 1.6rem;
+            line-height: 1.5;
+        }
+
+        .opcoes {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            margin: 0.4rem 0 1.8rem;
+        }
+
+        .opcao {
+            background: white;
+            padding: 0.9rem 1.4rem;
+            border-radius: 60px;
+            border: 1.5px solid rgba(0, 0, 0, 0.04);
+            cursor: pointer;
+            transition: all 0.1s;
+            font-weight: 500;
+            color: #1a2e44;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+        }
+
+        .opcao:hover {
+            background: #e9f0f8;
+            border-color: #8aaac9;
+        }
+
+        .opcao.selecionada {
+            background: #d3e2f2;
+            border-color: #0b2a47;
+            box-shadow: 0 0 0 2px rgba(11, 42, 71, 0.2);
+        }
+
+        .opcao.correta {
+            background: #b7e0c1;
+            border-color: #1e6f3f;
+        }
+
+        .opcao.incorreta {
+            background: #f8d7da;
+            border-color: #b02a37;
+        }
+
+        .controles {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 0.8rem;
+        }
+
+        .btn {
+            background: white;
+            border: none;
+            padding: 0.7rem 2rem;
+            border-radius: 60px;
+            font-weight: 600;
+            color: #1a304a;
+            border: 1px solid rgba(0,0,0,0.04);
+            transition: 0.1s;
+            cursor: pointer;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(4px);
+            font-size: 0.95rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+
+        .btn-primary {
+            background: #0b2a47;
+            color: white;
+            border: none;
+            box-shadow: 0 6px 14px rgba(11, 42, 71, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: #143d60;
+            transform: scale(1.01);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #6b8aaa;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.5);
+        }
+
+        .resultado-final {
+            text-align: center;
+            padding: 2rem 1rem;
+        }
+
+        .resultado-final h2 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #0b2a47;
+        }
+
+        .resultado-final .nota {
+            font-size: 3.2rem;
+            font-weight: 800;
+            background: #0b2a47;
+            color: white;
+            display: inline-block;
+            padding: 0.2rem 2.2rem;
+            border-radius: 80px;
+            margin: 1rem 0 0.5rem;
+        }
+
+        .reset-btn {
+            margin-top: 1.8rem;
+        }
+
+        .oculto {
+            display: none !important;
+        }
+
+        .feedback {
+            font-size: 0.95rem;
+            margin-top: -0.5rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+            color: #1f3f5c;
+        }
+
+        @media (max-width: 550px) {
+            .quiz-container { padding: 1.5rem; }
+            .pergunta-texto { font-size: 1.1rem; }
+            .btn-materia { font-size: 0.75rem; padding: 0.4rem 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-container" id="app">
+    <header>
+        <h1>📚 Quiz ENEM</h1>
+        <div class="subhead">
+            <span>🧠 10 perguntas • pontuação 0–100</span>
+            <span id="materiaSelecionadaDisplay">Selecione uma matéria</span>
+        </div>
+    </header>
+
+    <!-- grade de matérias -->
+    <div class="materias-grid" id="gradeMaterias"></div>
+
+    <!-- painel do quiz -->
+    <div class="quiz-panel" id="painelQuiz">
+        <!-- estado: sem matéria -->
+        <div id="estadoVazio" class="resultado-final" style="padding: 2.5rem 1rem;">
+            <p style="font-size: 1.2rem; opacity: 0.7;">👆 Escolha uma matéria para começar</p>
+        </div>
+
+        <!-- estado: pergunta -->
+        <div id="estadoPergunta" class="oculto">
+            <div class="pergunta-header">
+                <span class="pergunta-num" id="perguntaNum">1/10</span>
+                <span class="pontuacao" id="pontuacaoAtual">0 pts</span>
+            </div>
+            <div class="pergunta-texto" id="perguntaTexto">Carregando...</div>
+            <div class="opcoes" id="opcoesContainer"></div>
+            <div class="feedback" id="feedbackMsg"></div>
+            <div class="controles">
+                <button class="btn btn-outline" id="btnReiniciar">↺ Reiniciar</button>
+                <button class="btn btn-primary" id="btnProxima" disabled>Próxima →</button>
+            </div>
+        </div>
+
+        <!-- estado: resultado -->
+        <div id="estadoResultado" class="resultado-final oculto">
+            <h2>🏁 Resultado</h2>
+            <div class="nota" id="notaFinal">0</div>
+            <p style="font-size: 1.2rem; margin-top: 0.8rem;" id="mensagemResultado">Parabéns!</p>
+            <button class="btn btn-primary reset-btn" id="btnResetResultado">↻ Fazer outro quiz</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---- BANCO DE PERGUNTAS (10 por matéria) ----
+        const questoesPorMateria = {
+            'Língua Portuguesa': [
+                { pergunta: 'Em "O sol iluminava a praia", a palavra "iluminava" é um verbo:', opcoes: ['Transitivo direto', 'Transitivo indireto', 'Intransitivo', 'Bitransitivo'], correta: 0 },
+                { pergunta: 'Qual figura de linguagem está presente em "A cidade dormia tranquilamente"?', opcoes: ['Metáfora', 'Personificação', 'Hipérbole', 'Eufemismo'], correta: 1 },
+                { pergunta: 'Assinale a opção em que a palavra "mão" é usada com sentido denotativo:', opcoes: ['Mão de obra', 'Mão amiga', 'Lavar as mãos', 'Mão direita'], correta: 3 },
+                { pergunta: '"O amor é um fogo que arde sem se ver" – esse verso é exemplo de:', opcoes: ['Paradoxo', 'Antítese', 'Ironia', 'Comparação'], correta: 0 },
+                { pergunta: 'Em qual alternativa a crase está correta?', opcoes: ['Vou a padaria', 'Refiro-me a aquela', 'Chegamos a noite', 'Fui à festa'], correta: 3 },
+                { pergunta: 'A palavra "infelizmente" é formada por:', opcoes: ['Derivação prefixal', 'Derivação sufixal', 'Derivação parassintética', 'Composição'], correta: 0 },
+                { pergunta: 'Qual é o sujeito em "Falavam mal de você"?', opcoes: ['Indeterminado', 'Oculto', 'Simples', 'Inexistente'], correta: 0 },
+                { pergunta: '"O livro que li é interessante" – a palavra "que" é:', opcoes: ['Pronome relativo', 'Conjunção', 'Advérbio', 'Interjeição'], correta: 0 },
+                { pergunta: 'Em "Faz cinco anos", o verbo "fazer" é:', opcoes: ['Pessoal', 'Impressoal', 'Regular', 'Anômalo'], correta: 1 },
+                { pergunta: 'Assinale a alternativa com erro de concordância:', opcoes: ['A maioria chegou', 'Elas mesmo fizeram', 'Fazem dez dias', 'Havia muitos alunos'], correta: 2 }
+            ],
+            'Inglês': [
+                { pergunta: 'Qual é a tradução de "Although" ?', opcoes: ['Embora', 'Além disso', 'Portanto', 'Enquanto'], correta: 0 },
+                { pergunta: 'Complete: "She ______ to school every day."', opcoes: ['go', 'goes', 'going', 'went'], correta: 1 },
+                { pergunta: 'Qual palavra é um advérbio?', opcoes: ['Quick', 'Quickly', 'Quickness', 'Quicken'], correta: 1 },
+                { pergunta: 'Qual é o plural de "child"?', opcoes: ['Childs', 'Children', 'Childrens', 'Childes'], correta: 1 },
+                { pergunta: 'Significado de "However" ?', opcoes: ['Contudo', 'Além disso', 'Portanto', 'Enquanto'], correta: 0 },
+                { pergunta: '"I have been studying" – qual tempo verbal?', opcoes: ['Present perfect', 'Present perfect continuous', 'Past perfect', 'Future'], correta: 1 },
+                { pergunta: 'Qual é o oposto de "ancient"?', opcoes: ['Old', 'Modern', 'Historic', 'Antique'], correta: 1 },
+                { pergunta: 'Complete: "If I ______ rich, I would travel."', opcoes: ['was', 'were', 'am', 'had'], correta: 1 },
+                { pergunta: 'Qual palavra é um substantivo?', opcoes: ['Beautiful', 'Beauty', 'Beautify', 'Beautifully'], correta: 1 },
+                { pergunta: 'Tradução de "Despite" ?', opcoes: ['Apesar de', 'Devido a', 'Por causa de', 'Durante'], correta: 0 }
+            ],
+            'Espanhol': [
+                { pergunta: 'Tradução de "Aunque" ?', opcoes: ['Embora', 'Porém', 'Além disso', 'Então'], correta: 0 },
+                { pergunta: 'Complete: "Ella ______ estudiante."', opcoes: ['es', 'está', 'son', 'eres'], correta: 0 },
+                { pergunta: 'Qual é o plural de "pez"?', opcoes: ['Peces', 'Pezes', 'Piscis', 'Pecios'], correta: 0 },
+                { pergunta: 'Significado de "Muy"', opcoes: ['Muito', 'Mal', 'Mais', 'Menos'], correta: 0 },
+                { pergunta: 'Qual é a forma correta: "Me gusta ______ música."', opcoes: ['la', 'el', 'los', 'las'], correta: 0 },
+                { pergunta: 'Tradução de "todavía" ?', opcoes: ['Ainda', 'Já', 'Também', 'Nunca'], correta: 0 },
+                { pergunta: 'Complete: "Nosotros ______ en la escuela."', opcoes: ['estamos', 'somos', 'están', 'son'], correta: 0 },
+                { pergunta: 'Qual palavra é um advérbio?', opcoes: ['Rápido', 'Rápidamente', 'Rapidez', 'Rapidecer'], correta: 1 },
+                { pergunta: 'Oposto de "grande"?', opcoes: ['Pequeño', 'Bajo', 'Corto', 'Delgado'], correta: 0 },
+                { pergunta: 'Qual é o verbo "ser" em presente para "ellos"?', opcoes: ['Son', 'Están', 'Eran', 'Serán'], correta: 0 }
+            ],
+            'Matemática': [
+                { pergunta: 'Quanto é 20% de 200?', opcoes: ['20', '40', '60', '80'], correta: 1 },
+                { pergunta: 'Qual é a raiz quadrada de 144?', opcoes: ['10', '11', '12', '13'], correta: 2 },
+                { pergunta: 'Quantos lados tem um heptágono?', opcoes: ['5', '6', '7', '8'], correta: 2 },
+                { pergunta: '2³ + 3² = ?', opcoes: ['13', '17', '19', '23'], correta: 1 },
+                { pergunta: 'Qual é o mmc entre 6 e 8?', opcoes: ['12', '16', '24', '48'], correta: 2 },
+                { pergunta: 'Qual é a área de um quadrado de lado 5 cm?', opcoes: ['10 cm²', '20 cm²', '25 cm²', '30 cm²'], correta: 2 },
+                { pergunta: 'Simplifique: 18/24', opcoes: ['3/4', '2/3', '6/8', '9/12'], correta: 0 },
+                { pergunta: 'Qual a mediana de {2, 5, 7, 9, 12}?', opcoes: ['5', '7', '9', '8'], correta: 1 },
+                { pergunta: 'Qual é a equação da reta que passa por (0,0) e (2,4)?', opcoes: ['y=2x', 'y=x+2', 'y=4x', 'y=0.5x'], correta: 0 },
+                { pergunta: 'O valor de x em 3x+5=20 é:', opcoes: ['3', '4', '5', '6'], correta: 2 }
+            ],
+            'Literatura': [
+                { pergunta: 'Quem escreveu "Dom Casmurro"?', opcoes: ['José de Alencar', 'Machado de Assis', 'Carlos Drummond', 'Guimarães Rosa'], correta: 1 },
+                { pergunta: 'Escola literária do século XIX marcada pelo subjetivismo:', opcoes: ['Realismo', 'Romantismo', 'Parnasianismo', 'Simbolismo'], correta: 1 },
+                { pergunta: 'Obra-prima de Gonçalves Dias:', opcoes: ['I-Juca Pirama', 'Canção do Exílio', 'O Navio Negreiro', 'Os Sertões'], correta: 1 },
+                { pergunta: '"Vou-me embora pra Pasárgada" é de:', opcoes: ['Oswald de Andrade', 'Manuel Bandeira', 'Mário de Andrade', 'Carlos Drummond'], correta: 1 },
+                { pergunta: 'O "Quincas Borba" é um romance de:', opcoes: ['Realismo', 'Naturalismo', 'Romantismo', 'Modernismo'], correta: 0 },
+                { pergunta: 'Autor de "Macunaíma":', opcoes: ['Mário de Andrade', 'Oswald de Andrade', 'Cecília Meireles', 'Manuel Bandeira'], correta: 0 },
+                { pergunta: 'Poema "O Navio Negreiro" é de:', opcoes: ['Castro Alves', 'Álvares de Azevedo', 'Gonçalves Dias', 'José de Alencar'], correta: 0 },
+                { pergunta: 'Clarice Lispector é associada ao:', opcoes: ['Modernismo', 'Pós-modernismo', 'Realismo', 'Romantismo'], correta: 0 },
+                { pergunta: 'Livro "Grande Sertão: Veredas" é de:', opcoes: ['Guimarães Rosa', 'Graciliano Ramos', 'Rachel de Queiroz', 'Érico Veríssimo'], correta: 0 },
+                { pergunta: 'O personagem "Bentinho" aparece em:', opcoes: ['Dom Casmurro', 'Quincas Borba', 'Memórias Póstumas', 'Helena'], correta: 0 }
+            ],
+            'Geografia': [
+                { pergunta: 'Qual é o maior bioma brasileiro?', opcoes: ['Mata Atlântica', 'Cerrado', 'Amazônia', 'Caatinga'], correta: 2 },
+                { pergunta: 'O que é o efeito estufa?', opcoes: ['Aquecimento natural', 'Poluição', 'Camada de ozônio', 'Chuva ácida'], correta: 0 },
+                { pergunta: 'Qual país tem a maior população do mundo?', opcoes: ['Índia', 'EUA', 'Indonésia', 'Brasil'], correta: 0 },
+                { pergunta: 'Qual é o ponto mais alto do Brasil?', opcoes: ['Pico da Neblina', 'Pico 28', 'Pico das Agulhas', 'Pico da Bandeira'], correta: 0 },
+                { pergunta: 'O rio Amazonas deságua em:', opcoes: ['Atlântico', 'Pacífico', 'Índico', 'Caribe'], correta: 0 },
+                { pergunta: 'O que são "solstícios"?', opcoes: ['Início do verão/inverno', 'Equinócios', 'Dias iguais', 'Fases da lua'], correta: 0 },
+                { pergunta: 'A Floresta Amazônica é predominantemente:', opcoes: ['Floresta tropical', 'Floresta temperada', 'Taiga', 'Savana'], correta: 0 },
+                { pergunta: 'Qual é a capital da Austrália?', opcoes: ['Sydney', 'Melbourne', 'Canberra', 'Brisbane'], correta: 2 },
+                { pergunta: 'A Globalização intensifica:', opcoes: ['Intercâmbio cultural', 'Isolamento', 'Biodiversidade', 'Nacionalismo'], correta: 0 },
+                { pergunta: 'O Mar Morto fica entre Israel e:', opcoes: ['Jordânia', 'Egito', 'Síria', 'Líbano'], correta: 0 }
+            ],
+            'História': [
+                { pergunta: 'Em que ano o Brasil foi descoberto?', opcoes: ['1500', '1492', '1530', '1600'], correta: 0 },
+                { pergunta: 'Quem foi o líder da Inconfidência Mineira?', opcoes: ['Tiradentes', 'Dom Pedro', 'José Bonifácio', 'Zumbi'], correta: 0 },
+                { pergunta: 'A Revolução Francesa ocorreu em:', opcoes: ['1776', '1789', '1810', '1830'], correta: 1 },
+                { pergunta: 'O que foi a Guerra Fria?', opcoes: ['Conflito ideológico', 'Guerra nuclear', 'Guerra mundial', 'Conflito religioso'], correta: 0 },
+                { pergunta: 'A independência do Brasil foi em:', opcoes: ['1808', '1822', '1831', '1840'], correta: 1 },
+                { pergunta: 'Império Romano caiu em que ano?', opcoes: ['476 d.C.', '500 d.C.', '410 d.C.', '700 d.C.'], correta: 0 },
+                { pergunta: 'O que é o feudalismo?', opcoes: ['Sistema político', 'Sistema econômico', 'Sistema religioso', 'Todos'], correta: 3 },
+                { pergunta: 'Quem foi o primeiro presidente do Brasil?', opcoes: ['Deodoro da Fonseca', 'Floriano Peixoto', 'Júlio de Castilhos', 'Prudente de Morais'], correta: 0 },
+                { pergunta: 'A Revolução Industrial começou na:', opcoes: ['Inglaterra', 'França', 'Alemanha', 'EUA'], correta: 0 },
+                { pergunta: 'A ONU foi fundada em:', opcoes: ['1945', '1950', '1940', '1935'], correta: 0 }
+            ],
+            'Filosofia': [
+                { pergunta: '"Penso, logo existo" é de:', opcoes: ['Descartes', 'Sócrates', 'Platão', 'Aristóteles'], correta: 0 },
+                { pergunta: 'Quem foi o autor da "República"?', opcoes: ['Platão', 'Aristóteles', 'Sócrates', 'Nietzsche'], correta: 0 },
+                { pergunta: 'A filosofia de Kant é chamada de:', opcoes: ['Empirismo', 'Racionalismo', 'Criticismo', 'Existencialismo'], correta: 2 },
+                { pergunta: 'O que é o "imperativo categórico"?', opcoes: ['Lei moral', 'Regra lógica', 'Princípio político', 'Teoria estética'], correta: 0 },
+                { pergunta: 'Quem escreveu "Assim Falou Zaratustra"?', opcoes: ['Nietzsche', 'Schopenhauer', 'Kant', 'Hegel'], correta: 0 },
+                { pergunta: 'A maiêutica é um método de:', opcoes: ['Sócrates', 'Platão', 'Aristóteles', 'Descartes'], correta: 0 },
+                { pergunta: 'O Existencialismo tem como expoente:', opcoes: ['Sartre', 'Camus', 'Kierkegaard', 'Todos'], correta: 3 },
+                { pergunta: '"O homem é a medida de todas as coisas" - Protágoras é um:', opcoes: ['Sofista', 'Cínico', 'Estóico', 'Epicurista'], correta: 0 },
+                { pergunta: 'A ética aristotélica é baseada na:', opcoes: ['Virtude', 'Deontologia', 'Utilitarismo', 'Hedonismo'], correta: 0 },
+                { pergunta: 'O mito da caverna é uma alegoria de:', opcoes: ['Platão', 'Sócrates', 'Aristóteles', 'Pitágoras'], correta: 0 }
+            ],
+            'Sociologia': [
+                { pergunta: 'Quem é o pai da sociologia?', opcoes: ['Comte', 'Durkheim', 'Weber', 'Marx'], correta: 0 },
+                { pergunta: 'O que é "anomia social" para Durkheim?', opcoes: ['Falta de normas', 'Revolução', 'Coesão', 'Conflito'], correta: 0 },
+                { pergunta: 'Karl Marx é conhecido por:', opcoes: ['Materialismo histórico', 'Fato social', 'Ação social', 'Tipo ideal'], correta: 0 },
+                { pergunta: 'O que é "ação social" para Weber?', opcoes: ['Atuação com sentido', 'Reação instintiva', 'Comportamento aleatório', 'Movimento social'], correta: 0 },
+                { pergunta: 'A globalização é um processo:', opcoes: ['Econômico-cultural', 'Político', 'Exclusivo', 'Nacional'], correta: 0 },
+                { pergunta: 'O capitalismo é caracterizado por:', opcoes: ['Propriedade privada', 'Planejamento central', 'Coletivismo', 'Igualdade'], correta: 0 },
+                { pergunta: 'A cidadania está relacionada a:', opcoes: ['Direitos e deveres', 'Voto', 'Nacionalidade', 'Posse'], correta: 0 },
+                { pergunta: 'O que é "movimento social"?', opcoes: ['Ação coletiva', 'Revolução', 'Partido', 'Instituição'], correta: 0 },
+                { pergunta: 'Desigualdade social é estudada por:', opcoes: ['Sociologia', 'Economia', 'Política', 'Todos'], correta: 3 },
+                { pergunta: 'A teoria do "fato social" é de:', opcoes: ['Durkheim', 'Weber', 'Marx', 'Comte'], correta: 0 }
+            ],
+            'Biologia': [
+                { pergunta: 'Qual é a organela responsável pela respiração celular?', opcoes: ['Mitocôndria', 'Ribossomo', 'Complexo golgi', 'Lisossomo'], correta: 0 },
+                { pergunta: 'O DNA está localizado:', opcoes: ['Núcleo', 'Citoplasma', 'Mitocôndria', 'Ribossomo'], correta: 0 },
+                { pergunta: 'A fotossíntese ocorre em:', opcoes: ['Cloroplastos', 'Mitocôndrias', 'Núcleo', 'Vacúolos'], correta: 0 },
+                { pergunta: 'Qual é a unidade de evolução?', opcoes: ['Espécie', 'População', 'Indivíduo', 'Comunidade'], correta: 1 },
+                { pergunta: 'O sistema circulatório humano é:', opcoes: ['Fechado', 'Aberto', 'Duplo', 'Simples'], correta: 2 },
+                { pergunta: 'O processo de divisão celular que gera gametas:', opcoes: ['Mitose', 'Meiose', 'Bipartição', 'Esporulação'], correta: 1 },
+                { pergunta: 'Qual é a função dos rins?', opcoes: ['Filtração', 'Digestão', 'Respiração', 'Circulação'], correta: 0 },
+                { pergunta: 'O que são células-tronco?', opcoes: ['Indiferenciadas', 'Especializadas', 'Musculares', 'Nervosas'], correta: 0 },
+                { pergunta: 'A seleção natural é um conceito de:', opcoes: ['Darwin', 'Lamarck', 'Mendel', 'Watson'], correta: 0 },
+                { pergunta: 'Qual é o maior órgão do corpo humano?', opcoes: ['Pele', 'Fígado', 'Coração', 'Pulmão'], correta: 0 }
+            ],
+            'Química': [
+                { pergunta: 'Qual é o pH da água pura?', opcoes: ['5', '7', '9', '3'], correta: 1 },
+                { pergunta: 'A fórmula da água é:', opcoes: ['H2O', 'CO2', 'NaCl', 'HCl'], correta: 0 },
+                { pergunta: 'Qual é o gás mais abundante na atmosfera?', opcoes: ['Oxigênio', 'Nitrogênio', 'CO2', 'Argônio'], correta: 1 },
+                { pergunta: 'Qual é o número atômico do carbono?', opcoes: ['6', '8', '12', '14'], correta: 0 },
+                { pergunta: 'A ligação iônica ocorre entre:', opcoes: ['Metal e ametal', 'Dois ametais', 'Dois metais', 'Hidrogênio e oxigênio'], correta: 0 },
+                { pergunta: 'O que é uma reação exotérmica?', opcoes: ['Libera calor', 'Absorve calor', 'Não troca calor', 'Muda de estado'], correta: 0 },
+                { pergunta: 'Qual a massa molar do H2O?', opcoes: ['18 g/mol', '20 g/mol', '16 g/mol', '22 g/mol'], correta: 0 },
+                { pergunta: 'Os ácidos têm pH:', opcoes: ['>7', '<7', '=7', 'neutro'], correta: 1 },
+                { pergunta: 'Qual é a função do catalisador?', opcoes: ['Acelerar reação', 'Desacelerar', 'Equilibrar', 'Mudar produto'], correta: 0 },
+                { pergunta: 'A tabela periódica foi criada por:', opcoes: ['Mendeleiev', 'Lavoisier', 'Dalton', 'Bohr'], correta: 0 }
+            ],
+            'Física': [
+                { pergunta: 'Qual é a unidade de força no SI?', opcoes: ['Newton', 'Joule', 'Pascal', 'Watt'], correta: 0 },
+                { pergunta: 'A velocidade da luz é:', opcoes: ['3x10⁸ m/s', '3x10⁶ m/s', '3x10¹⁰ m/s', '3x10⁴ m/s'], correta: 0 },
+                { pergunta: 'Qual é a lei da inércia?', opcoes: ['1ª Lei de Newton', '2ª Lei de Newton', '3ª Lei de Newton', 'Lei da gravitação'], correta: 0 },
+                { pergunta: 'O que é energia cinética?', opcoes: ['Energia de movimento', 'Energia armazenada', 'Energia térmica', 'Energia potencial'], correta: 0 },
+                { pergunta: 'Qual a aceleração da gravidade na Terra?', opcoes: ['9,8 m/s²', '10 m/s²', '9,0 m/s²', '8,9 m/s²'], correta: 0 },
+                { pergunta: 'A resistência elétrica é medida em:', opcoes: ['Ohm', 'Volt', 'Ampère', 'Watt'], correta: 0 },
+                { pergunta: 'Qual é a fórmula da velocidade média?', opcoes: ['ΔS/Δt', 'ΔV/Δt', 'F/m', 'm.g'], correta: 0 },
+                { pergunta: 'O som se propaga mais rápido em:', opcoes: ['Sólidos', 'Líquidos', 'Gases', 'Vácuo'], correta: 0 },
+                { pergunta: 'A luz é uma onda:', opcoes: ['Eletromagnética', 'Mecânica', 'Sonora', 'Estacionária'], correta: 0 },
+                { pergunta: 'Qual é o princípio de Pascal?', opcoes: ['Pressão se transmite', 'Empuxo', 'Vazão', 'Gravidade'], correta: 0 }
+            ],
+            'Redação': [
+                { pergunta: 'A redação do ENEM deve ser em qual gênero?', opcoes: ['Dissertativo-argumentativo', 'Narrativo', 'Descritivo', 'Injuntivo'], correta: 0 },
+                { pergunta: 'Quantas competências são avaliadas?', opcoes: ['3', '4', '5', '6'], correta: 2 },
+                { pergunta: 'A proposta de intervenção deve respeitar:', opcoes: ['Direitos humanos', 'Opinião pessoal', 'Ficção', 'Normas ABNT'], correta: 0 },
+                { pergunta: 'Qual é o tema da redação 2023?', opcoes: ['Desafios da invisibilidade', 'Meio ambiente', 'Saúde', 'Educação'], correta: 0 },
+                { pergunta: 'O que NÃO se deve fazer na redação?', opcoes: ['Citar dados', 'Usar rebatimento', 'Plágio', 'Introdução clara'], correta: 2 },
+                { pergunta: 'A tese deve ser apresentada:', opcoes: ['Introdução', 'Desenvolvimento', 'Conclusão', 'Em todo o texto'], correta: 0 },
+                { pergunta: 'Quantos parágrafos de desenvolvimento são recomendados?', opcoes: ['1', '2', '3', '4'], correta: 1 },
+                { pergunta: 'O que é um argumento de autoridade?', opcoes: ['Citação de especialista', 'Dado estatístico', 'Exemplo', 'Senso comum'], correta: 0 },
+                { pergunta: 'A conclusão deve retomar:', opcoes: ['Tese e propostas', 'Introdução', 'Desenvolvimento', 'Título'], correta: 0 },
+                { pergunta: 'Qual é a nota máxima da redação?', opcoes: ['1000', '500', '200', '800'], correta: 0 }
+            ]
+        };
+
+        const materiasLista = Object.keys(questoesPorMateria);
+
+        // ---- Estado ----
+        let materiaAtual = null;
+        let perguntasAtuais = [];
+        let perguntaIndex = 0;
+        let pontuacao = 0;
+        let opcaoSelecionada = null; // index da opção selecionada
+        let quizFinalizado = false;
+
+        // Elementos DOM
+        const gradeMaterias = document.getElementById('gradeMaterias');
+        const materiaSelecionadaDisplay = document.getElementById('materiaSelecionadaDisplay');
+
+        const estadoVazio = document.getElementById('estadoVazio');
+        const estadoPergunta = document.getElementById('estadoPergunta');
+        const estadoResultado = document.getElementById('estadoResultado');
+
+        const perguntaNum = document.getElementById('perguntaNum');
+        const pontuacaoAtual = document.getElementById('pontuacaoAtual');
+        const perguntaTexto = document.getElementById('perguntaTexto');
+        const opcoesContainer = document.getElementById('opcoesContainer');
+        const feedbackMsg = document.getElementById('feedbackMsg');
+        const btnProxima = document.getElementById('btnProxima');
+        const btnReiniciar = document.getElementById('btnReiniciar');
+        const btnResetResultado = document.getElementById('btnResetResultado');
+        const notaFinal = document.getElementById('notaFinal');
+        const mensagemResultado = document.getElementById('mensagemResultado');
+
+        // ---- funções ----
+        function carregarMaterias() {
+            gradeMaterias.innerHTML = '';
+            materiasLista.forEach(materia => {
+                const btn = document.createElement('button');
+                btn.classList.add('btn-materia');
+                btn.textContent = materia.charAt(0).toUpperCase() + materia.slice(1);
+                btn.dataset.materia = materia;
+                if (materia === materiaAtual) btn.classList.add('active');
+                btn.addEventListener('click', () => selecionarMateria(materia));
+                gradeMaterias.appendChild(btn);
+            });
+        }
+
+        function selecionarMateria(materia) {
+            if (materia === materiaAtual && !quizFinalizado) return;
+            materiaAtual = materia;
+            quizFinalizado = false;
+            // atualizar botões
+            document.querySelectorAll('.btn-materia').forEach(b => b.classList.remove('active'));
+            document.querySelector(`.btn-materia[data-materia="${materia}"]`)?.classList.add('active');
+            materiaSelecionadaDisplay.textContent = `📖 ${materia.charAt(0).toUpperCase() + materia.slice(1)}`;
+            // carregar perguntas
+            perguntasAtuais = [...questoesPorMateria[materia]];
+            // garantir 10 perguntas, mas já tem 10
+            perguntaIndex = 0;
+            pontuacao = 0;
+            opcaoSelecionada = null;
+            mostrarPergunta();
+        }
+
+        function mostrarPergunta() {
+            if (!perguntasAtuais.length || perguntaIndex >= perguntasAtuais.length) {
+                mostrarResultado();
+                return;
+            }
+            estadoVazio.classList.add('oculto');
+            estadoResultado.classList.add('oculto');
+            estadoPergunta.classList.remove('oculto');
+
+            const q = perguntasAtuais[perguntaIndex];
+            perguntaNum.textContent = `${perguntaIndex + 1}/${perguntasAtuais.length}`;
+            pontuacaoAtual.textContent = `${pontuacao} pts`;
+            perguntaTexto.textContent = q.pergunta;
+
+            opcoesContainer.innerHTML = '';
+            q.opcoes.forEach((texto, idx) => {
+                const div = document.createElement('div');
+                div.className = 'opcao';
+                div.textContent = `${String.fromCharCode(65 + idx)}. ${texto}`; // A, B, C, D
+                div.dataset.index = idx;
+                div.addEventListener('click', () => selecionarOpcao(idx));
+                opcoesContainer.appendChild(div);
+            });
+
+            opcaoSelecionada = null;
+            feedbackMsg.textContent = '';
+            btnProxima.disabled = true;
+            // remover classes de correção
+            document.querySelectorAll('.opcao').forEach(el => {
+                el.classList.remove('selecionada', 'correta', 'incorreta');
+            });
+        }
+
+        function selecionarOpcao(index) {
+            if (opcaoSelecionada !== null) return; // já respondeu
+            const q = perguntasAtuais[perguntaIndex];
+            const opcoesEl = document.querySelectorAll('.opcao');
+            // desabilitar todos os cliques
+            opcoesEl.forEach(el => el.style.pointerEvents = 'none');
+
+            opcaoSelecionada = index;
+            const isCorreta = (index === q.correta);
+            if (isCorreta) pontuacao += 10; // 10 por pergunta -> 0-100
+
+            opcoesEl.forEach((el, i) => {
+                if (i === q.correta) el.classList.add('correta');
+                if (i === index && !isCorreta) el.classList.add('incorreta');
+                if (i === index) el.classList.add('selecionada');
+            });
+
+            // feedback
+            feedbackMsg.textContent = isCorreta ? '✅ Correta!' : `❌ Incorreta. Resposta: ${q.opcoes[q.correta]}`;
+            pontuacaoAtual.textContent = `${pontuacao} pts`;
+            btnProxima.disabled = false;
+        }
+
+        function proximaPergunta() {
+            if (btnProxima.disabled) return;
+            perguntaIndex++;
+            if (perguntaIndex >= perguntasAtuais.length) {
+                mostrarResultado();
+            } else {
+                mostrarPergunta();
+            }
+        }
+
+        function mostrarResultado() {
+            estadoPergunta.classList.add('oculto');
+            estadoResultado.classList.remove('oculto');
+            const nota = pontuacao; // já está 0-100
+            notaFinal.textContent = nota;
+            let msg = '';
+            if (nota >= 90) msg = '🌟 Excelente!';
+            else if (nota >= 70) msg = '👍 Muito bom!';
+            else if (nota >= 50) msg = '📖 Estude mais um pouco.';
+            else msg = '💪 Continue praticando!';
+            mensagemResultado.textContent = msg;
+            quizFinalizado = true;
+        }
+
+        function resetarQuiz() {
+            if (!materiaAtual) {
+                estadoVazio.classList.remove('oculto');
+                estadoPergunta.classList.add('oculto');
+                estadoResultado.classList.add('oculto');
+                return;
+            }
+            selecionarMateria(materiaAtual);
+        }
+
+        // ---- eventos ----
+        btnProxima.addEventListener('click', proximaPergunta);
+        btnReiniciar.addEventListener('click', resetarQuiz);
+        btnResetResultado.addEventListener('click', resetarQuiz);
+
+        // Inicializar
+        carregarMaterias();
+        // Mostra estado vazio
+        estadoVazio.classList.remove('oculto');
+        estadoPergunta.classList.add('oculto');
+        estadoResultado.classList.add('oculto');
+        materiaSelecionadaDisplay.textContent = 'Selecione uma matéria';
+
+        // (Opcional) carregar primeira matéria automaticamente?
+        // vamos deixar o usuário escolher
+
+    })();
+</script>
+</body>
+</html>
